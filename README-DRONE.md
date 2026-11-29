@@ -59,5 +59,5 @@ Conventions conservées : le Nord diminue Y, le Sud augmente Y, l'Est augmente X
 | | Avant le sprint | Après le sprint |
 |---|---|---|
 | Nombre de tests | 7 | 62 |
-| Couverture des instructions | à relever dans la CI | à relever dans la CI |
-| Couverture des branches | à relever dans la CI | à relever dans la CI |
+| | Couverture des instructions | 54,0 % | 79,5 % |
+| Couverture des branches | 36,0 % | 88,9 % |
