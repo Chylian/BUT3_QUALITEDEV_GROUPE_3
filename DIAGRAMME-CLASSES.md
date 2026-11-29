@@ -103,7 +103,6 @@ classDiagram
     StrategieDeplacement ..> EDeplacement
 ```
 
-Le `RobotManager` (contexte) ne connaît pas la logique de déplacement : il appelle la stratégie du robot. `DeplacementRapide` redéfinit seulement la distance d'une avance (deux cases).
 
 ## 2. Drone en 3D et stratégies de vol
 
@@ -200,4 +199,3 @@ classDiagram
     StrategieVol ..> ECommandeDrone
 ```
 
-Le `DroneManager` joue le même rôle que le `RobotManager` : il délègue à la `StrategieVol` du drone. La stratégie se change en plein vol avec `setStrategieVol`. Pour ajouter une nouvelle façon de voler, il suffit de créer une sous-classe de `StrategieVolAbstraite` qui redéfinit `prochainPas`.
