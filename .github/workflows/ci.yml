@@ -1,0 +1,48 @@
+# Intégration continue : compilation, tests unitaires et couverture à chaque push et pull request.
+
+name: CI Maven
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 11
+      uses: actions/setup-java@v4
+      with:
+        java-version: '11'
+        distribution: 'temurin'
+        cache: maven
+
+    # verify = compilation + tests + rapport JaCoCo. Le job échoue si la compilation ou un test échoue.
+    - name: Build, tests et couverture
+      run: mvn -B verify --file pom.xml
+
+    - name: Résumé des tests et de la couverture
+      if: always()
+      run: |
+        TESTS=$(grep -ho '<testsuite[^>]* tests="[0-9]*"' target/surefire-reports/TEST-*.xml | grep -o 'tests="[0-9]*"' | awk -F'"' '{s+=$2} END {print s}')
+        echo "### Résultats" >> "$GITHUB_STEP_SUMMARY"
+        echo "- Nombre de tests : ${TESTS}" >> "$GITHUB_STEP_SUMMARY"
+        if [ -f target/site/jacoco/jacoco.csv ]; then
+          awk -F, 'NR>1 {m+=$4; c+=$5; bm+=$6; bc+=$7} END {
+            printf "- Couverture des instructions : %.1f %%\n", 100*c/(m+c);
+            if (bm+bc>0) printf "- Couverture des branches : %.1f %%\n", 100*bc/(bm+bc) }' \
+            target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Publication du rapport de couverture
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: rapport-jacoco
+        path: target/site/jacoco/

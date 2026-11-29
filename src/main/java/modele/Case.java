@@ -2,8 +2,8 @@ package modele;
 
 public class Case {
 
-	private int x;
-	private int y;
+	private final int x;
+	private final int y;
 	
 	public int getX() {
 		return x;

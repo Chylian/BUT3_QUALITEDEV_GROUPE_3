@@ -1,136 +1,74 @@
 package modele;
 
-import static enumerations.EDirection.EAST;
-import static enumerations.EDirection.NORTH;
-import static enumerations.EDirection.SOUTH;
-import static enumerations.EDirection.WEST;
-
-import enumerations.EDeplacement;
 import enumerations.EDirection;
-import exceptions.DeplacementException;
+import enumerations.EModeDeplacement;
+import interfaces.IRobot;
+import strategie.DeplacementRapide;
+import strategie.DeplacementStandard;
+import strategie.StrategieDeplacement;
 
-/***
- * Attention n'est pas SOLID (SRP).
- * A créer une classe manager.
- * @author stephane.joyeux
- *
- */
-public class Tondeuse {
+/** Robot tondeuse : son mode détermine sa stratégie de déplacement. */
+public class Tondeuse implements IRobot {
+    private Grille pelouse;
+    private final Case caseDepart;
+    private Case caseFinale;
+    private EDirection sens;
+    private EModeDeplacement modeDeplacement;
+    private StrategieDeplacement strategieDeplacement;
 
-	// Une tondeuse se déplace sur une pelouse.
-	private Grille pelouse;
+    /** Compatibilité avec le constructeur existant : mode STANDARD par défaut. */
+    public Tondeuse(int lignes, int colonnes, int posX, int posY, EDirection sens) {
+        this(lignes, colonnes, posX, posY, sens, EModeDeplacement.STANDARD);
+    }
 
-	// Départ de la tondeuse :
-	private Case caseDepart;
+    public Tondeuse(int lignes, int colonnes, int posX, int posY,
+                    EDirection sens, EModeDeplacement modeDeplacement) {
+        this.pelouse = new Grille(lignes, colonnes);
+        this.caseDepart = pelouse.getCase(posX, posY);
+        this.caseFinale = caseDepart;
+        setSens(sens);
+        setModeDeplacement(modeDeplacement);
+    }
 
-	// Arrivée :
-	private Case caseFinale;
+    public EModeDeplacement getModeDeplacement() {
+        return modeDeplacement;
+    }
 
-	// Sens de la tondeuse :
-	private EDirection sens;
+    /** Changement de stratégie possible à tout moment pour chaque robot. */
+    public void setModeDeplacement(EModeDeplacement modeDeplacement) {
+        if (modeDeplacement == null) {
+            throw new IllegalArgumentException("Le mode de déplacement ne peut pas être null");
+        }
+        this.modeDeplacement = modeDeplacement;
+        switch (modeDeplacement) {
+            case STANDARD:
+                this.strategieDeplacement = new DeplacementStandard();
+                break;
+            case RAPIDE:
+                this.strategieDeplacement = new DeplacementRapide();
+                break;
+            default:
+                throw new IllegalArgumentException("Mode inconnu : " + modeDeplacement);
+        }
+    }
 
-	public Case getCaseFinale() {
-		return caseFinale;
-	}
+    @Override
+    public StrategieDeplacement getStrategieDeplacement() {
+        return strategieDeplacement;
+    }
 
-	public Case getCaseDepart() {
-		return caseDepart;
-	}
+    @Override public Case getCaseFinale() { return caseFinale; }
+    @Override public EDirection getSens() { return sens; }
+    @Override public void setSens(EDirection sens) { this.sens = sens; }
+    @Override public void setCaseFinale(Case caseFinale) { this.caseFinale = caseFinale; }
+    @Override public Grille getGrille() { return pelouse; }
+    public void setPelouse(Grille pelouse) { this.pelouse = pelouse; }
+    public Case getCaseDepart() { return caseDepart; }
 
-	public EDirection getSens() {
-		return sens;
-	}
-
-	public Tondeuse(int lignes, int colonnes, int posX, int posY, EDirection sens) {
-		this.pelouse = new Grille(lignes, colonnes);
-		this.caseDepart = this.pelouse.getCase(posX, posY);
-		this.caseFinale = this.pelouse.getCase(posX, posY);
-		this.sens = sens;
-	}
-
-	public void deplacement(EDeplacement deplacement) throws DeplacementException {
-		switch (deplacement) {
-		case A:
-			deplacerEnAvant();
-			break;
-		case D:
-			deplacerADroite();
-			break;
-		case G:
-			deplacerAGauche();
-			break;
-		default:
-			break;
-		}
-	}
-
-	private void deplacerADroite() {
-		switch (sens) {
-		case NORTH:
-			sens = EAST;
-			break;
-		case EAST:
-			sens = SOUTH;
-			break;
-		case WEST:
-			sens = NORTH;
-			break;
-		case SOUTH:
-			sens = WEST;
-			break;
-		default:
-			break;
-		}
-	}
-
-	private void deplacerAGauche() {
-		switch (sens) {
-		case NORTH:
-			sens = WEST;
-			break;
-		case EAST:
-			sens = NORTH;
-			break;
-		case WEST:
-			sens = SOUTH;
-			break;
-		case SOUTH:
-			sens = EAST;
-			break;
-		default:
-			break;
-		}
-	}
-
-	private void deplacerEnAvant() throws DeplacementException {
-		int x = caseFinale.getX();
-		int y = caseFinale.getY();
-		switch (sens) {
-		case NORTH:
-			y = y + 1;
-			break;
-		case EAST:
-			x = x + 1;
-			break;
-		case WEST:
-			x = x - 1;
-			break;
-		case SOUTH:
-			y = y - 1;
-			break;
-		default:
-			break;
-		}
-		try {
-			this.caseFinale = this.pelouse.getCase(x, y);
-		} catch (Exception e) {
-			throw new DeplacementException("Déplacement Impossible !");
-		}
-	}
-
-	@Override
-	public String toString() {
-		return "Ma position finale est X = " + this.getCaseFinale().getX() + ", Y = " + this.getCaseFinale().getY()
-				+ " et je suis orientée : " + this.sens;
-	}
+    @Override
+    public String toString() {
+        return "Ma position finale est X = " + caseFinale.getX()
+                + ", Y = " + caseFinale.getY()
+                + " et je suis orientée : " + sens;
+    }
 }
