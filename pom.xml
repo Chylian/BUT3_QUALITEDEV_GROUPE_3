@@ -9,6 +9,11 @@
   <properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<jacoco.version>0.8.12</jacoco.version>
+	  <sonar.organization>chylian</sonar.organization>
+	  <sonar.projectKey>Chylian_BUT3_QUALITEDEV_GROUPE_3</sonar.projectKey>
+	  <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+	  <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
+	  <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
 	</properties>
 
 	<dependencies>
